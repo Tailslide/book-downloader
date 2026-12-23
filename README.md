@@ -27,3 +27,10 @@ OR:
 python3 downloader.py <nickname> <searchterm>
 
 KNOWN BUGS: The IRC channel admins have made several changes that break this script, including blocking all requests within a certain time after joining the channel.
+
+
+Readarr scripts:
+
+findnextbook.sh and importbooks.sh need a Readarr API key. Set READARR_API_KEY in the environment, or create a file named readarr.env next to the scripts (git ignores it) containing:
+
+READARR_API_KEY=your-key-here

@@ -1,0 +1,5 @@
+.git
+venv
+docker_test_env
+readarr.env
+setup_env.bat
