@@ -106,6 +106,17 @@ def userselect(filename):
                     #    return ""
     return ""
 
+def clean_filename(filename):
+    """
+    Returns just the file name part of an offered file,
+    or an empty string if there isn't one.
+    """
+    name = os.path.basename(filename.replace("\\", "/"))
+    if name in ("", ".", "..") or "\0" in name:
+        return ""
+    return name
+
+
 class TestBot(irc.bot.SingleServerIRCBot):
     def __init__(self, searchterm,  localfolder, channel, nickname, server, port=6667,):
         irc.bot.SingleServerIRCBot.__init__(
@@ -140,16 +151,21 @@ class TestBot(irc.bot.SingleServerIRCBot):
         if len(parts) != 5: #Check if it's a DCC SEND 
             return  #If not, we don't care what it is
 
+        command, filename, peer_address, peer_port, size = parts
+        if command != "SEND":
+            return
+
+        filename = clean_filename(filename)
+        if filename == "":
+            print("Ignoring offer without a usable file name")
+            return
+
         print("Receiving Data:")
         self.timer.cancel()
 
         print(payload)
-        command, filename, peer_address, peer_port, size = parts
-        if command != "SEND":
-            return
         print("peer sending file on port" + str(peer_port))
-        #self.filename = os.path.basename(filename)
-        self.filename = self.localfolder + "/" + filename
+        self.filename = os.path.join(self.localfolder, filename)
         if os.path.exists(self.filename) and not alwaysoverwrite:
             answer = input(
                 "A file named", self.filename,
